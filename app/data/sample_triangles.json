@@ -1,0 +1,146 @@
+{
+  "metadata": {
+    "currency": "IDR Millions",
+    "valuation_date": "2026-12-31",
+    "accounting_standard": "IFRS 17 / PSAK 117",
+    "regulatory_framework": "OJK POJK 71/POJK.05/2016",
+    "description": "Realistic Indonesian insurance loss development triangles, SBN spot yield curve, and OJK RBC balance sheet baseline."
+  },
+  "sbn_yield_curve": {
+    "description": "Indonesia Government Bond (SBN) Spot Yield Curve (% p.a.) across tenors 1Y to 10Y",
+    "tenors_years": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    "spot_rates_pct": [6.15, 6.28, 6.40, 6.52, 6.65, 6.76, 6.85, 6.93, 7.00, 7.05],
+    "illiquidity_premium_pct": 0.35
+  },
+  "ojk_balance_sheet_baseline": {
+    "currency": "IDR Millions",
+    "admitted_assets_kyd": 450000.0,
+    "non_technical_liabilities": 55000.0,
+    "other_technical_liabilities": 115000.0,
+    "paid_in_capital_equity": 165000.0,
+    "ojk_min_rbc_pct": 120.0,
+    "ojk_internal_target_rbc_pct": 150.0,
+    "mmbr_components": {
+      "credit_risk": 14500.0,
+      "liquidity_risk": 6200.0,
+      "market_risk": 18800.0,
+      "insurance_risk_base": 15000.0,
+      "insurance_risk_reserve_factor": 0.12,
+      "operational_risk": 6500.0
+    }
+  },
+  "lines_of_business": {
+    "general_motor_property": {
+      "id": "general_motor_property",
+      "name": "General Insurance - Motor & Property",
+      "short_name": "Motor & Property (GI)",
+      "measurement_model": "GMM / PAA-Eligible LIC Valuation",
+      "coverage_period_years": 5,
+      "expense_ratio_pct": 14.5,
+      "acquisition_cost_ratio_pct": 12.0,
+      "baseline_lapse_rate_pct": 6.0,
+      "accident_years": [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+      "development_periods": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+      "earned_premium": [
+        85000.0,
+        92500.0,
+        101000.0,
+        98000.0,
+        106500.0,
+        116000.0,
+        125500.0,
+        136000.0,
+        146500.0,
+        158000.0
+      ],
+      "apriori_elr": [
+        0.59,
+        0.60,
+        0.61,
+        0.56,
+        0.62,
+        0.63,
+        0.61,
+        0.62,
+        0.63,
+        0.64
+      ],
+      "cumulative_paid": [
+        [21150.0, 36280.0, 43420.0, 46850.0, 48620.0, 49510.0, 49940.0, 50180.0, 50310.0, 50365.0],
+        [23310.0, 39920.0, 47690.0, 51480.0, 53410.0, 54390.0, 54880.0, 55140.0, 55275.0, null],
+        [26040.0, 44410.0, 53180.0, 57420.0, 59580.0, 60690.0, 61240.0, 61530.0, null, null],
+        [23190.0, 39480.0, 47390.0, 51120.0, 53050.0, 54020.0, 54510.0, null, null, null],
+        [27820.0, 47560.0, 56980.0, 61640.0, 63980.0, 65190.0, null, null, null, null],
+        [30980.0, 52940.0, 63410.0, 68490.0, 71120.0, null, null, null, null, null],
+        [32460.0, 55520.0, 66590.0, 71980.0, null, null, null, null, null, null],
+        [35840.0, 61380.0, 73620.0, null, null, null, null, null, null, null],
+        [39120.0, 66950.0, null, null, null, null, null, null, null, null],
+        [42950.0, null, null, null, null, null, null, null, null, null]
+      ],
+      "cumulative_incurred": [
+        [34250.0, 44310.0, 47840.0, 49320.0, 49960.0, 50210.0, 50310.0, 50345.0, 50360.0, 50365.0],
+        [37720.0, 48750.0, 52610.0, 54220.0, 54910.0, 55180.0, 55290.0, 55330.0, 55350.0, null],
+        [42150.0, 54390.0, 58720.0, 60480.0, 61240.0, 61550.0, 61680.0, 61730.0, null, null],
+        [37480.0, 48320.0, 52190.0, 53790.0, 54480.0, 54760.0, 54880.0, null, null, null],
+        [45120.0, 58210.0, 62890.0, 64810.0, 65640.0, 65980.0, null, null, null, null],
+        [50240.0, 64780.0, 69950.0, 72090.0, 73020.0, null, null, null, null, null],
+        [52680.0, 67940.0, 73420.0, 75680.0, null, null, null, null, null, null],
+        [58190.0, 75120.0, 81180.0, null, null, null, null, null, null, null],
+        [63450.0, 81920.0, null, null, null, null, null, null, null, null],
+        [69840.0, null, null, null, null, null, null, null, null, null]
+      ]
+    },
+    "life_health_group": {
+      "id": "life_health_group",
+      "name": "Life & Health - Group Protection",
+      "short_name": "Group Protection (L&H)",
+      "measurement_model": "GMM (General Measurement Model)",
+      "coverage_period_years": 6,
+      "expense_ratio_pct": 11.0,
+      "acquisition_cost_ratio_pct": 9.5,
+      "baseline_lapse_rate_pct": 8.5,
+      "accident_years": [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+      "development_periods": [1, 2, 3, 4, 5, 6, 7, 8],
+      "earned_premium": [
+        62000.0,
+        66500.0,
+        74000.0,
+        81500.0,
+        89000.0,
+        97500.0,
+        106000.0,
+        115500.0
+      ],
+      "apriori_elr": [
+        0.65,
+        0.68,
+        0.73,
+        0.69,
+        0.67,
+        0.68,
+        0.69,
+        0.70
+      ],
+      "cumulative_paid": [
+        [23420.0, 33890.0, 37910.0, 39440.0, 39970.0, 40210.0, 40310.0, 40350.0],
+        [26180.0, 38020.0, 42510.0, 44240.0, 44830.0, 45100.0, 45210.0, null],
+        [31450.0, 45690.0, 51120.0, 53180.0, 53910.0, 54240.0, null, null],
+        [32640.0, 47350.0, 52980.0, 55140.0, 55890.0, null, null, null],
+        [34580.0, 50120.0, 56080.0, 58390.0, null, null, null, null],
+        [38460.0, 55790.0, 62450.0, null, null, null, null, null],
+        [42510.0, 61680.0, null, null, null, null, null, null],
+        [46980.0, null, null, null, null, null, null, null]
+      ],
+      "cumulative_incurred": [
+        [31480.0, 37940.0, 39550.0, 40080.0, 40260.0, 40325.0, 40345.0, 40350.0],
+        [35210.0, 42540.0, 44360.0, 44960.0, 45160.0, 45230.0, 45255.0, null],
+        [42340.0, 51150.0, 53340.0, 54060.0, 54290.0, 54380.0, null, null],
+        [43910.0, 53020.0, 55290.0, 56040.0, 56280.0, null, null, null],
+        [46520.0, 56180.0, 58590.0, 59380.0, null, null, null, null],
+        [51740.0, 62490.0, 65180.0, null, null, null, null, null],
+        [57190.0, 69120.0, null, null, null, null, null, null],
+        [63250.0, null, null, null, null, null, null, null]
+      ]
+    }
+  }
+}

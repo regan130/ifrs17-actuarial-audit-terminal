@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IFRS 17 Terminal — Actuarial Valuation & Financial Audit</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans (UI/Headings) & JetBrains Mono (Actuarial Numbers/Tables) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Early theme hydration to prevent FOUC while respecting OS prefers-color-scheme -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("ifrs17_theme");
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="/static/css/style.css" />
+
+  <!-- Chart.js & Lucide Icons CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+  <script src="/static/js/dashboard.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- =================================================================== -->
+    <!-- FLOATING TOP PILL NAVIGATION BAR                                    -->
+    <!-- =================================================================== -->
+    <header class="top-navbar" role="banner">
+      <!-- Left: Logo & Brand -->
+      <div class="nav-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <i data-lucide="shield-check"></i>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">IFRS 17 Terminal</span>
+          <span class="brand-sub">PSAK 117 · OJK POJK 71/2016</span>
+        </div>
+      </div>
+
+      <!-- Center: Capsule Tab Navigation -->
+      <nav class="nav-pills" role="tablist" aria-label="Dashboard Sections">
+        <button class="nav-pill active" role="tab" aria-selected="true" data-tab="overview">
+          Overview
+        </button>
+        <button class="nav-pill" role="tab" aria-selected="false" data-tab="valuation">
+          Liability Valuation
+        </button>
+        <button class="nav-pill" role="tab" aria-selected="false" data-tab="triangle">
+          Triangle Matrix
+        </button>
+        <button class="nav-pill" role="tab" aria-selected="false" data-tab="solvency">
+          OJK Solvency &amp; Audit
+        </button>
+      </nav>
+
+      <!-- Right: Theme Toggle, Export CSV, Profile Badge -->
+      <div class="nav-actions">
+        <button
+          id="themeToggleBtn"
+          class="icon-pill-btn"
+          type="button"
+          title="Toggle Light / Dark Mode"
+          aria-label="Toggle Light / Dark Mode"
+        >
+          <i data-lucide="sun" class="icon-sun"></i>
+          <i data-lucide="moon" class="icon-moon"></i>
+        </button>
+
+        <button id="exportCsvBtn" class="action-pill-btn" type="button">
+          <i data-lucide="download"></i>
+          <span>Export CSV</span>
+        </button>
+
+        <div class="profile-pill" title="Actuarial & Financial Services Risk Audit">
+          <span class="profile-avatar">AR</span>
+          <span class="profile-label">Actuarial Risk Audit</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- COMPACT INTERACTIVE STRESS-TEST CONTROL STRIP (COLLAPSIBLE)         -->
+    <!-- =================================================================== -->
+    <section class="control-strip" id="controlStrip" aria-label="Stress-Test Controls">
+      <div class="control-strip-top">
+        <div class="control-strip-left">
+          <button
+            id="toggleControlsBtn"
+            class="strip-collapse-btn"
+            type="button"
+            aria-expanded="true"
+            aria-controls="controlSlidersWrap"
+          >
+            <i data-lucide="sliders-horizontal"></i>
+            <span>Stress-Test Assumptions</span>
+            <i data-lucide="chevron-down" class="collapse-chevron"></i>
+          </button>
+
+          <div class="lob-select-wrap">
+            <label for="lobSelect" class="sr-only">Line of Business</label>
+            <select id="lobSelect" class="pill-select">
+              <option value="general_motor_property">General Insurance - Motor &amp; Property</option>
+              <option value="life_health_group">Life &amp; Health - Group Protection</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="control-strip-right">
+          <div id="globalAuditPill" class="status-badge-pill status-pass">
+            <span class="status-dot"></span>
+            <span id="globalAuditText">PASS / COMPLIANT</span>
+          </div>
+          <span class="val-date-pill mono" id="valuationDatePill">Val: {{ valuation_date }}</span>
+          <button id="resetBaselineBtn" class="ghost-pill-btn" type="button">
+            <i data-lucide="rotate-ccw"></i>
+            <span>Reset Baseline</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="control-sliders-grid" id="controlSlidersWrap">
+        <!-- Slider 1: BF Weight -->
+        <div class="slider-pill-item">
+          <div class="slider-header">
+            <label for="sliderBfWeight">BF Credibility Weight</label>
+            <span class="value-pill mono" id="valBfWeight">30%</span>
+          </div>
+          <input
+            type="range"
+            id="sliderBfWeight"
+            min="0"
+            max="100"
+            step="5"
+            value="30"
+          />
+        </div>
+
+        <!-- Slider 2: Claim Inflation bps -->
+        <div class="slider-pill-item">
+          <div class="slider-header">
+            <label for="sliderInflation">Claim Inflation</label>
+            <span class="value-pill mono" id="valInflation">0 bps</span>
+          </div>
+          <input
+            type="range"
+            id="sliderInflation"
+            min="-200"
+            max="1000"
+            step="25"
+            value="0"
+          />
+        </div>
+
+        <!-- Slider 3: SBN Discount Shift bps -->
+        <div class="slider-pill-item">
+          <div class="slider-header">
+            <label for="sliderDiscount">SBN Discount Shift</label>
+            <span class="value-pill mono" id="valDiscount">0 bps</span>
+          </div>
+          <input
+            type="range"
+            id="sliderDiscount"
+            min="-300"
+            max="300"
+            step="25"
+            value="0"
+          />
+        </div>
+
+        <!-- Slider 4: Lapse Shock % -->
+        <div class="slider-pill-item">
+          <div class="slider-header">
+            <label for="sliderLapse">Lapse Shock</label>
+            <span class="value-pill mono" id="valLapse">0.0%</span>
+          </div>
+          <input
+            type="range"
+            id="sliderLapse"
+            min="-10"
+            max="25"
+            step="1"
+            value="0"
+          />
+        </div>
+
+        <!-- Slider 5: RA Confidence Level % -->
+        <div class="slider-pill-item">
+          <div class="slider-header">
+            <label for="sliderRaConf">RA Confidence Level</label>
+            <span class="value-pill mono" id="valRaConf">75%</span>
+          </div>
+          <input
+            type="range"
+            id="sliderRaConf"
+            min="55"
+            max="95"
+            step="1"
+            value="75"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MAIN DASHBOARD CONTENT                                              -->
+    <!-- =================================================================== -->
+    <main class="dashboard-main">
+      <!-- BENTO OVERVIEW GRID (Visible on Overview Tab) -->
+      <div id="section-overview" class="tab-section active-section">
+        <!-- ROW 1: ASYMMETRIC 7:5 (60% / 40%) -->
+        <div class="bento-row bento-row-1">
+          <!-- LEFT CARD (60%): Main Stacked Bar Chart with Diagonal Hatch -->
+          <article class="bento-card chart-hero-card">
+            <div class="card-header">
+              <div>
+                <span class="card-eyebrow">ACTUARIAL RESERVING BREAKDOWN</span>
+                <h2 class="card-title">Paid-to-Date vs. IBNR Reserve by Accident Year</h2>
+              </div>
+              <div class="chart-legend-pills">
+                <span class="legend-chip">
+                  <span class="legend-swatch swatch-hatch"></span>Paid-to-Date
+                </span>
+                <span class="legend-chip">
+                  <span class="legend-swatch swatch-emerald"></span>IBNR Reserve
+                </span>
+                <span class="legend-chip">
+                  <span class="legend-swatch swatch-coral"></span>Peak Risk AY
+                </span>
+              </div>
+            </div>
+            <div class="chart-canvas-wrap hero-chart-wrap">
+              <canvas id="reservingBarChart"></canvas>
+            </div>
+            <div class="card-footer-strip">
+              <div class="mini-metric">
+                <span class="mini-label">Total Paid-to-Date</span>
+                <span class="mini-val mono" id="heroTotalPaid">IDR —</span>
+              </div>
+              <div class="mini-metric">
+                <span class="mini-label">Undiscounted IBNR</span>
+                <span class="mini-val mono" id="heroTotalIbnr">IDR —</span>
+              </div>
+              <div class="mini-metric">
+                <span class="mini-label">Mack Total SE (CV)</span>
+                <span class="mini-val mono" id="heroMackSe">—</span>
+              </div>
+              <div class="mini-metric">
+                <span class="mini-label">BEL Duration</span>
+                <span class="mini-val mono" id="heroDuration">— yrs</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- RIGHT CARD (40%): Executive Liability Summary Card -->
+          <article class="bento-card executive-summary-card">
+            <div class="card-header">
+              <div>
+                <span class="card-eyebrow">IFRS 17 FULFILLMENT CASH FLOWS</span>
+                <h2 class="card-title">Executive Liability Summary</h2>
+              </div>
+              <span class="currency-pill mono">IDR M</span>
+            </div>
+
+            <div class="hero-kpi-block">
+              <div class="hero-kpi-label">Total Fulfillment Cash Flows (BEL + RA)</div>
+              <div class="hero-kpi-row">
+                <div class="hero-kpi-value mono" id="kpiFcfValue">0.00</div>
+                <span class="delta-pill delta-neutral mono" id="kpiFcfDelta">0.0%</span>
+              </div>
+              <div class="hero-kpi-sub mono">
+                BEL: <strong id="kpiBelSub">—</strong> &nbsp;·&nbsp; RA (<span id="kpiRaConfSub">75%</span>): <strong id="kpiRaSub">—</strong>
+              </div>
+            </div>
+
+            <!-- 2 Side-by-Side Sub-Cards -->
+            <div class="sub-cards-grid">
+              <!-- Sub-Card 1: CSM -->
+              <div class="sub-bento-card">
+                <div class="sub-card-top">
+                  <span class="sub-card-label">Contractual Service Margin</span>
+                  <span class="sub-tag mono" id="csmStatusTag">GMM</span>
+                </div>
+                <div class="sub-card-value mono" id="kpiCsmValue">—</div>
+                <div class="dot-matrix" id="csmDotMatrix" aria-label="CSM Health Indicator"></div>
+                <div class="sub-card-foot" id="kpiCsmFoot">Year 1 Closing CSM</div>
+              </div>
+
+              <!-- Sub-Card 2: OJK RBC Solvency Ratio -->
+              <div class="sub-bento-card">
+                <div class="sub-card-top">
+                  <span class="sub-card-label">OJK RBC Solvency</span>
+                  <span class="sub-tag mono" id="rbcStatusTag">POJK 71</span>
+                </div>
+                <div class="sub-card-value mono" id="kpiRbcValue">—%</div>
+                <div class="dot-matrix" id="rbcDotMatrix" aria-label="OJK RBC Solvency Indicator"></div>
+                <div class="sub-card-foot" id="kpiRbcFoot">Min OJK Floor: 120.0%</div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- ROW 2: PROPORTIONAL 3:5:4 -->
+        <div class="bento-row bento-row-2">
+          <!-- LEFT CARD (3/12): Automated Audit Memo Card -->
+          <article class="bento-card memo-glow-card">
+            <div class="memo-glow-orb" aria-hidden="true"></div>
+            <div class="memo-content">
+              <div class="memo-icon-badge">
+                <i data-lucide="file-text"></i>
+              </div>
+              <span class="card-eyebrow">BIG-4 AUDIT DELIVERABLE</span>
+              <h3 class="memo-title">Automated Actuarial Audit Memo Ready</h3>
+              <p class="memo-desc">
+                Compile a formal 3-page A4 Executive Valuation &amp; OJK Solvency Audit Memo with full triangle &amp; roll-forward schedules.
+              </p>
+              <div class="memo-meta-pills">
+                <span class="meta-chip mono">3 Pages · A4</span>
+                <span class="meta-chip mono">PSAK 117</span>
+              </div>
+            </div>
+            <button id="generatePdfBtn" class="cta-capsule-btn" type="button">
+              <i data-lucide="file-down"></i>
+              <span id="pdfBtnLabel">Generate PDF Report</span>
+            </button>
+          </article>
+
+          <!-- MIDDLE CARD (5/12): SBN Yield Curve & IFRS 17 Roll-Forward Breakdown -->
+          <article class="bento-card rf-sbn-card">
+            <div class="card-header">
+              <div>
+                <span class="card-eyebrow">DISCOUNT CURVE &amp; MOVEMENT</span>
+                <h2 class="card-title">SBN Yield Curve &amp; Roll-Forward</h2>
+              </div>
+              <button id="viewDetailsBtn" class="ghost-pill-btn sm-pill" type="button">
+                <span>View Details</span>
+                <i data-lucide="arrow-up-right"></i>
+              </button>
+            </div>
+
+            <div class="rf-sbn-split">
+              <!-- Left: Compact Roll-Forward Breakdown List -->
+              <div class="rf-compact-list" id="rfCompactList">
+                <div class="rf-item">
+                  <span class="rf-label">Opening Balance</span>
+                  <span class="rf-val mono" id="rfMiniOpening">—</span>
+                </div>
+                <div class="rf-item">
+                  <span class="rf-label">Insurance Service Exp.</span>
+                  <span class="rf-val mono" id="rfMiniServiceExp">—</span>
+                </div>
+                <div class="rf-item">
+                  <span class="rf-label">IFIE (Unwind + Rates)</span>
+                  <span class="rf-val mono" id="rfMiniIfie">—</span>
+                </div>
+                <div class="rf-item">
+                  <span class="rf-label">Claims Paid</span>
+                  <span class="rf-val mono" id="rfMiniClaimsPaid">—</span>
+                </div>
+                <div class="rf-item rf-item-total">
+                  <span class="rf-label">Closing Liability</span>
+                  <span class="rf-val mono" id="rfMiniClosing">—</span>
+                </div>
+              </div>
+
+              <!-- Right: SBN 1Y-10Y Discount Curve Chart -->
+              <div class="sbn-chart-box">
+                <div class="sbn-chart-meta">
+                  <span>SBN Spot + Illiq. (1Y–10Y)</span>
+                  <span class="mono" id="sbnShiftBadge">0 bps</span>
+                </div>
+                <div class="chart-canvas-wrap sbn-canvas-wrap">
+                  <canvas id="sbnCurveChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- RIGHT CARD (4/12): Executive Health Narrative & Glowing Sparkline -->
+          <article class="bento-card narrative-spark-card">
+            <div class="card-header">
+              <span class="card-eyebrow">EXECUTIVE HEALTH NARRATIVE</span>
+              <span class="narrative-tag mono" id="narrativeBadge">SOLVENT</span>
+            </div>
+            <h2 class="narrative-headline" id="narrativeHeadline">
+              Loading actuarial valuation &amp; solvency diagnostics…
+            </h2>
+            <p class="narrative-sub" id="narrativeSubtext">
+              Evaluating Best Estimate Liabilities, Risk Adjustment, and OJK RBC buffer.
+            </p>
+            <div class="chart-canvas-wrap sparkline-wrap">
+              <canvas id="liabilitySparklineChart"></canvas>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- DETAIL SECTION 1: LIABILITY VALUATION (ROLL-FORWARD & SCHEDULES)    -->
+      <!-- =================================================================== -->
+      <section id="section-valuation" class="detail-section tab-section">
+        <div class="bento-card table-card">
+          <div class="card-header">
+            <div>
+              <span class="card-eyebrow">PSAK 117 / IFRS 17 DISCLOSURE</span>
+              <h2 class="card-title">IFRS 17 Liability Roll-Forward Disclosure Matrix</h2>
+            </div>
+            <span class="currency-pill mono">IDR Millions</span>
+          </div>
+          <div class="table-scroll">
+            <table class="audit-table" id="rollForwardTable">
+              <thead>
+                <tr>
+                  <th>Liability Movement Component</th>
+                  <th class="num">BEL</th>
+                  <th class="num">Risk Adjustment</th>
+                  <th class="num">CSM</th>
+                  <th class="num">Total Liability</th>
+                </tr>
+              </thead>
+              <tbody id="rollForwardBody">
+                <tr><td colspan="5" class="empty-cell">Loading roll-forward matrix…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="detail-two-col">
+          <!-- CSM Amortization Schedule -->
+          <div class="bento-card table-card">
+            <div class="card-header">
+              <div>
+                <span class="card-eyebrow">GMM PROFITABILITY RELEASE</span>
+                <h2 class="card-title">CSM Amortization Schedule</h2>
+              </div>
+              <span class="currency-pill mono" id="csmAccretionPill">Locked-in: —%</span>
+            </div>
+            <div class="table-scroll">
+              <table class="audit-table compact-table">
+                <thead>
+                  <tr>
+                    <th>Yr</th>
+                    <th class="num">Opening</th>
+                    <th class="num">Accretion</th>
+                    <th class="num">Release</th>
+                    <th class="num">Closing</th>
+                  </tr>
+                </thead>
+                <tbody id="csmScheduleBody">
+                  <tr><td colspan="5" class="empty-cell">Loading CSM schedule…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- BEL Cash Flow Discounting Schedule -->
+          <div class="bento-card table-card">
+            <div class="card-header">
+              <div>
+                <span class="card-eyebrow">FUTURE CASH FLOW RUNOFF</span>
+                <h2 class="card-title">Discounted BEL Cash Flow Schedule</h2>
+              </div>
+              <span class="currency-pill mono" id="discountBenefitPill">Disc. Benefit: —</span>
+            </div>
+            <div class="table-scroll">
+              <table class="audit-table compact-table">
+                <thead>
+                  <tr>
+                    <th>Cal. Yr</th>
+                    <th class="num">Eff. Rate</th>
+                    <th class="num">Disc. Factor</th>
+                    <th class="num">Undisc. CF</th>
+                    <th class="num">PV (BEL)</th>
+                  </tr>
+                </thead>
+                <tbody id="cashFlowScheduleBody">
+                  <tr><td colspan="5" class="empty-cell">Loading cash flow schedule…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- DETAIL SECTION 2: TRIANGLE MATRIX & MACK DIAGNOSTICS                -->
+      <!-- =================================================================== -->
+      <section id="section-triangle" class="detail-section tab-section">
+        <div class="bento-card table-card">
+          <div class="card-header">
+            <div>
+              <span class="card-eyebrow">CHAIN-LADDER &amp; BORNHUETTER-FERGUSON</span>
+              <h2 class="card-title">Projected Loss Development Triangle (Full Square)</h2>
+            </div>
+            <div class="chart-legend-pills">
+              <span class="legend-chip"><span class="legend-swatch swatch-hist"></span>Historical Paid</span>
+              <span class="legend-chip"><span class="legend-swatch swatch-proj"></span>Projected IBNR</span>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="audit-table triangle-table" id="triangleMatrixTable">
+              <thead id="triangleHead"></thead>
+              <tbody id="triangleBody">
+                <tr><td class="empty-cell">Loading loss development triangle…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bento-card table-card">
+          <div class="card-header">
+            <div>
+              <span class="card-eyebrow">MACK (1993) UNCERTAINTY &amp; CREDIBILITY</span>
+              <h2 class="card-title">Accident-Year Reserving &amp; Mack Standard Error Diagnostics</h2>
+            </div>
+            <span class="currency-pill mono" id="mackCvBadge">Mack CV: —%</span>
+          </div>
+          <div class="table-scroll">
+            <table class="audit-table compact-table">
+              <thead>
+                <tr>
+                  <th>Acc. Yr</th>
+                  <th class="num">Earned Prem.</th>
+                  <th class="num">Paid to Date</th>
+                  <th class="num">Case Res.</th>
+                  <th class="num">CDF</th>
+                  <th class="num">CL IBNR</th>
+                  <th class="num">BF IBNR</th>
+                  <th class="num">Shocked IBNR</th>
+                  <th class="num">Mack SE</th>
+                </tr>
+              </thead>
+              <tbody id="ayDiagnosticsBody">
+                <tr><td colspan="9" class="empty-cell">Loading accident-year diagnostics…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- DETAIL SECTION 3: OJK SOLVENCY & AUDIT FINDINGS                     -->
+      <!-- =================================================================== -->
+      <section id="section-solvency" class="detail-section tab-section">
+        <div class="detail-two-col">
+          <!-- OJK RBC & MMBR Breakdown -->
+          <div class="bento-card table-card">
+            <div class="card-header">
+              <div>
+                <span class="card-eyebrow">POJK 71/POJK.05/2016</span>
+                <h2 class="card-title">OJK RBC Solvency &amp; MMBR Capital Breakdown</h2>
+              </div>
+              <span class="currency-pill mono" id="ojkComplianceBadge">COMPLIANT</span>
+            </div>
+            <div class="ojk-metrics-grid" id="ojkMetricsGrid">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Big-4 Materiality Assessment -->
+          <div class="bento-card table-card">
+            <div class="card-header">
+              <div>
+                <span class="card-eyebrow">ISA 540 / BIG-4 MATERIALITY</span>
+                <h2 class="card-title">Audit Materiality &amp; Variance Corridor</h2>
+              </div>
+              <span class="currency-pill mono" id="matThresholdBadge">5% Eq / 3% Tech Liab</span>
+            </div>
+            <div class="ojk-metrics-grid" id="materialityMetricsGrid">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Written Audit Findings & Recommendations Panel -->
+        <div class="bento-card table-card">
+          <div class="card-header">
+            <div>
+              <span class="card-eyebrow">ACTUARIAL AUDIT REVIEW</span>
+              <h2 class="card-title">Audit Findings &amp; Management Recommendations</h2>
+            </div>
+            <span class="currency-pill mono" id="findingsCountBadge">0 Findings</span>
+          </div>
+          <div class="findings-grid" id="auditFindingsList">
+            <div class="empty-cell">Evaluating audit findings…</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
+</body>
+</html>
